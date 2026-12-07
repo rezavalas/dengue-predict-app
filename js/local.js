@@ -66,18 +66,24 @@ async function casos(prm) {
   const porSem = {}; c.forEach((r) => { const k = inicio(r.a, r.w); porSem[k] = (porSem[k] || 0) + r.n; });
   const ks = Object.keys(porSem).sort();
   const serie = []; const den = {};
-  for (let d = Date.parse(ks[0]); d <= Date.parse(ks[ks.length - 1]); d += 6048e5) {
+  const est = (await cargar('estado.json')).casos_estimados;
+  // Faltante ≠ cero: tras el último dato y hasta la semana en curso, la semana queda «sin dato» (casos vacío).
+  const finDatos = Date.parse(ks[ks.length - 1]);
+  const tope = Math.min(Date.now(), prm.hasta ? Date.parse(prm.hasta) : Infinity) - 6 * 864e5;
+  for (let d = Date.parse(ks[0]); d <= Math.max(finDatos, tope); d += 6048e5) {
     const f = new Date(d).toISOString().slice(0, 10); const [a, w] = semanaEpi(f);
     if (!(a in den)) den[a] = P.hab(ubs, a);
-    const n = porSem[f] || 0;
-    serie.push({ semana: etiqueta(a, w), anio_epi: a, semana_epi: w, inicio_semana: f, casos: n, habitantes: den[a],
-      incidencia_100k: den[a] ? r2(n / den[a] * 1e5) : null, sin_denominador: !den[a] });
+    const sinDato = d > finDatos;
+    const n = sinDato ? null : (porSem[f] || 0);
+    const tipo = sinDato ? 'sin_dato' : (est && f >= est.inicio && f <= est.fin ? 'estimado' : 'observado');
+    serie.push({ semana: etiqueta(a, w), anio_epi: a, semana_epi: w, inicio_semana: f, casos: n, tipo_dato: tipo, habitantes: den[a],
+      incidencia_100k: den[a] && n !== null ? r2(n / den[a] * 1e5) : null, sin_denominador: !den[a] });
   }
   const sin = Object.keys(den).filter((a) => !den[a]).map(Number).sort();
   return { distritos: t.length, habitantes, anio_poblacion: ult,
     poblacion: P.anual ? 'INEI, estimación oficial por año' : 'aproximación 2020 (no oficial)', anios_sin_denominador: sin,
     nota_denominador: sin.length ? `Sin población oficial del INEI para ${sin.join(', ')}: la incidencia de esos años queda vacía.` : null,
-    definicion: 'casos notificados (confirmados + probables) salvo filtro de clasificación', serie };
+    definicion: 'casos notificados (confirmados + probables) salvo filtro de clasificación', casos_estimados: est, serie };
 }
 
 async function casosDistritos(prm) {

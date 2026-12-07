@@ -67,7 +67,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__bi
   <section class="vista activa" id="v-resumen">
     <div class="kpis" id="kpis"></div>
     <div class="dos">
-      <div class="tarjeta"><h3>Casos semanales y proyección</h3><div id="g-resumen" class="grafico"></div></div>
+      <div class="tarjeta"><div class="fila"><h3>Casos semanales y proyección</h3><a class="boton" href="#" id="r-boletin" data-permiso="ver_pronosticos">Boletín epidemiológico (PDF)</a></div><div id="g-resumen" class="grafico"></div></div>
       <div class="tarjeta"><h3>Distritos con mayor probabilidad de superar su umbral</h3><div id="t-top"></div></div>
     </div>
   </section>
@@ -86,7 +86,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__bi
 
   <section class="vista" id="v-evolucion">
     <div class="tarjeta"><h3>Evolución del territorio seleccionado</h3><div id="g-evolucion" class="grafico alto"></div>
-      <p class="nota">Línea continua: casos notificados. Rombos y bandas: proyección experimental (mediana, intervalos de 50 % y 90 %). La proyección no corrige el retraso de notificación. Incidencia con la población del INEI de cada año.</p><p class="nota" id="e-den"></p></div>
+      <p class="nota">Azul continua: casos observados (notificados por distrito). Marrón discontinua: casos estimados por distrito. Rombos y bandas naranjas: proyección experimental (mediana, intervalos de 50 % y 90 %). La proyección no corrige el retraso de notificación. Incidencia con la población del INEI de cada año.</p><p class="nota" id="e-den"></p></div>
     <div class="tarjeta" id="e-historial" hidden><h3>Historial de pronósticos del distrito</h3><div id="g-historial" class="grafico"></div><p class="nota" id="e-hist-nota"></p></div>
   </section>
 
@@ -121,6 +121,14 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__bi
       <div class="tarjeta"><h3>Calibración de la probabilidad de superar el umbral</h3><div id="g-cal" class="grafico"></div></div>
     </div>
     <div class="tarjeta"><div class="fila"><h3>Comparación de umbrales de brote</h3><span id="i-desc-umb"></span></div><div id="t-umbrales"></div><p class="nota" id="u-nota"></p></div>
+    <div class="tarjeta"><div class="fila"><h3>Rezagos climáticos de 1 a 8 semanas por departamento</h3>
+        <select id="i-rvar"><option value="tmed">T media</option><option value="tmax">T máxima</option><option value="tmin">T mínima</option><option value="pp">Lluvia</option><option value="hr">Humedad</option><option value="tsup">T de superficie (ERA5-Land)</option><option value="suelo">Humedad del suelo</option><option value="nino12_anom">Niño 1+2 (anomalía)</option><option value="nino34_anom">Niño 3.4 (anomalía)</option></select>
+        <select id="i-rserie"><option value="anomalia">Anomalías (sin ciclo estacional)</option><option value="original">Serie original</option></select></div>
+      <div id="g-rezdep" class="grafico"></div><p class="nota" id="i-rez-nota"></p></div>
+    <div class="dos">
+      <div class="tarjeta"><h3>Fechas de publicación de los índices oceánicos</h3><div id="t-auditoria"></div><p class="nota" id="i-aud-nota"></p></div>
+      <div class="tarjeta"><h3>Completitud: datos faltantes frente a ceros</h3><div id="t-completitud"></div><p class="nota">Celdas = distrito × semana. «Cero notificado» es un dato (0 casos); «sin dato» es información que no existe todavía y nunca se rellena con 0. Clima sin dato: semanas con menos de 4 días válidos.</p></div>
+    </div>
     <div class="dos">
       <div class="tarjeta solo-servidor"><div class="fila"><h3>Rezagos clima–casos</h3>
         <select id="i-var"><option value="tmed">T media</option><option value="tmax">T máxima</option><option value="tmin">T mínima</option><option value="pp">Lluvia</option><option value="hr">Humedad</option></select></div>

@@ -23,6 +23,7 @@ export const LAYOUT = { margin: { l: 50, r: 20, t: 10, b: 40 }, legend: { orient
 export function nombreModelo(m) {
   if (!m) return '—';
   if (MODELOS[m]) return MODELOS[m];
+  if (m.startsWith('ens_')) return `Combinado: ${nombreModelo(m.slice(4, m.lastIndexOf('_')))} + persistencia`;
   const [tipo, conj] = m.includes('_M') ? [m.slice(0, m.lastIndexOf('_')), m.slice(m.lastIndexOf('_') + 1)] : [m, 'M4'];
   return `${tipo === 'gbm' ? 'GBM' : tipo === 'glm_nb' ? 'Binomial negativa' : tipo} · ${MODELOS[conj] || conj}`;
 }
@@ -87,4 +88,10 @@ export function inicioSemanaEpi(a, w) {
 /** Número de semanas epidemiológicas del año (52 o 53). */
 export function semanasDelAnio(a) {
   return Math.round((Date.parse(inicioSemanaEpi(a + 1, 1)) - Date.parse(inicioSemanaEpi(a, 1))) / 6048e5);
+}
+
+/** Días efectivos de anticipación del horizonte h, contados desde la fecha real de emisión (V01.1). */
+export function diasH(h) {
+  const d = S.pron?.ejecucion?.horizontes_dias_efectivos;
+  return d && d[h] !== undefined ? d[h] : h * 7;
 }

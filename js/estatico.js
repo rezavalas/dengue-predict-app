@@ -14,8 +14,11 @@ function csvTexto(filas, encabezado) {
 function cargarXLSX() {
   if (window.XLSX) return Promise.resolve(window.XLSX);
   return new Promise((ok, mal) => { const s = document.createElement('script');
-    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
-    s.onload = () => ok(window.XLSX); s.onerror = () => mal(new Error('no se pudo cargar el generador de Excel')); document.head.appendChild(s); });
+    // Copia local (funciona sin internet y dentro del APK); en la versión para Claude, la del CDN.
+    const fuentes = window.DPI_PWA ? ['vendor/xlsx.full.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js']
+      : ['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', 'vendor/xlsx.full.min.js'];
+    const probar = (i) => { s.src = fuentes[i]; s.onerror = () => (i + 1 < fuentes.length ? probar(i + 1) : mal(new Error('no se pudo cargar el generador de Excel'))); };
+    s.onload = () => ok(window.XLSX); probar(0); document.head.appendChild(s); });
 }
 
 /** Ícono de la app de escritorio: dentro de la ventana instalada, lo antes posible al cargar (lo pide Claude). */
@@ -61,6 +64,20 @@ export async function prepararEstatico() {
     } catch (e) { if (e?.code !== 'declined') alerta('No se pudo descargar: ' + (e?.message || e?.code || e)); }
   };
   descarga.disponible = true;
+  descarga.boletin = async () => {
+    try {
+      const r = await fetch('datos/boletin_epidemiologico.pdf');
+      if (!r.ok) throw new Error('aún no hay boletín');
+      const data = new Uint8Array(await r.arrayBuffer());
+      const nombre = `boletin_dengue_predict_ia_${(meta.generado || '').slice(0, 10)}.pdf`;
+      if (dl) await dl.save({ filename: nombre, data });
+      else {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/pdf' }));
+        a.download = nombre; document.body.appendChild(a); a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      }
+    } catch (e) { if (e?.code !== 'declined') alerta('No se pudo descargar el boletín: ' + (e?.message || e?.code || e)); }
+  };
   S.descargaLocal = descarga;
   if (window.DPI_PWA) prepararPWA(meta); else prepararInstalacion(meta);
 }

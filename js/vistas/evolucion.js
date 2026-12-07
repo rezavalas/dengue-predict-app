@@ -1,17 +1,19 @@
 import { $, LAYOUT, PLOT, S, api, fmt, inicioSemanaEpi, nombreModelo } from '../nucleo.js';
 import { F } from '../filtros.js';
-import { serieCasos, trazasProyeccion } from '../series.js';
+import { serieCasos, sombraSinDato, trazasPorTipo, trazasProyeccion } from '../series.js';
 
 export async function vEvolucion() {
   const s = await serieCasos();
   const serie = s.serie;
-  const tr = [{ x: serie.map((r) => r.inicio_semana), y: serie.map((r) => r.casos), mode: 'lines', name: 'Casos notificados (observados)', line: { color: '#0b4f6c' } },
+  const tr = [...trazasPorTipo(serie, 'casos', { mode: 'lines' }),
     { x: serie.map((r) => r.inicio_semana), y: serie.map((r) => r.incidencia_100k), mode: 'lines', name: 'Incidencia /100 mil (INEI del año)', yaxis: 'y2', line: { color: '#01baef', width: 1 } },
     ...trazasProyeccion()];
   const corte = S.pron?.ejecucion?.corte_datos;
-  const shapes = corte ? [{ type: 'line', x0: corte, x1: corte, yref: 'paper', y0: 0, y1: 1, line: { dash: 'dash', color: '#888' } }] : [];
+  const shapes = [...(corte ? [{ type: 'line', x0: corte, x1: corte, yref: 'paper', y0: 0, y1: 1, line: { dash: 'dash', color: '#888' } }] : []), ...sombraSinDato(serie)];
   Plotly.react('g-evolucion', tr, { ...LAYOUT, shapes, yaxis: { title: 'casos' }, yaxis2: { overlaying: 'y', side: 'right', title: '/100 mil', showgrid: false } }, PLOT);
-  $('#e-den').textContent = s.nota_denominador || '';
+  const est = s.casos_estimados;
+  $('#e-den').textContent = [s.nota_denominador, est ? `Línea discontinua marrón: casos ${est.desde} a ${est.hasta} ESTIMADOS por distrito (${est.fuente}); el total departamental es oficial.` : '',
+    serie.some((r) => r.tipo_dato === 'sin_dato') ? 'Zona gris: semanas sin dato publicado (no son cero).' : '', 'Naranja: pronóstico experimental.'].filter(Boolean).join(' ');
   // Historial de pronósticos emitidos: solo con un distrito elegido.
   const u = F().ubigeo;
   $('#e-historial').hidden = !u || !S.pron;

@@ -39,7 +39,8 @@ async function iniciar() {
   document.querySelectorAll('[data-permiso]').forEach((b) => { b.hidden = !puede(b.dataset.permiso); });
   S.estado = await api('/estado');
   const e = S.estado, ej = e.ejecucion_vigente;
-  $('#estado-datos').innerHTML = `Casos hasta <b>${e.casos_ultima_semana || 'sin datos'}</b> (descarga ${e.casos_fecha_corte || '—'})` +
+  $('#estado-datos').innerHTML = `Casos hasta <b>${e.casos_ultima_semana || 'sin datos'}</b>` +
+    (e.casos_estimados ? ` (observados por distrito hasta ${e.casos_fecha_corte ? 'fines de ' + (+e.casos_estimados.desde.slice(0, 4) - 1) : '—'}; ${e.casos_estimados.desde} a ${e.casos_estimados.hasta} <b>estimados</b>)` : ` (descarga ${e.casos_fecha_corte || '—'})`) +
     (ej ? ` · Pronóstico <b>${(ej.estado_validacion || 'experimental').toUpperCase()}</b> ${nombreModelo(ej.model_id)}, emitido ${ej.fecha_emision}` : ' · Sin pronóstico');
   if (e.simulado) { $('#aviso').classList.add('simulado'); $('#aviso').textContent = '⚠ DATOS SIMULADOS para demostración: no representan casos reales. ' + e.aviso; }
   else { $('#aviso').textContent = e.aviso; }
@@ -47,6 +48,8 @@ async function iniciar() {
   llenarFiltros(refrescar);
   if (puede('ver_pronosticos')) {
     S.pron = await api('/pronosticos');
+    const dE = S.pron?.ejecucion?.horizontes_dias_efectivos;
+    if (dE) [...$('#f-h').options].forEach((o) => { o.textContent = `Semana ${o.value} (${dE[o.value] ?? o.value * 7} días)`; });
     api('/metricas').then((m) => { S.metricas = m; }).catch(() => {});
   }
   mostrar(S.vista);

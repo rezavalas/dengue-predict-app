@@ -1,4 +1,4 @@
-import { $, COLOR, NIVEL_TXT, S, UMBRAL_TXT, api, esc, fmt, nombreModelo, pct, qs } from '../nucleo.js';
+import { $, COLOR, NIVEL_TXT, S, UMBRAL_TXT, api, esc, fmt, nombreModelo, pct, qs, diasH } from '../nucleo.js';
 import { F, pronSel, seleccion } from '../filtros.js';
 
 export async function vMapa() {
@@ -15,7 +15,7 @@ export async function vMapa() {
     leyenda = Object.entries(NIVEL_TXT).map(([k, t]) => `<span><i style="background:${COLOR[k]}"></i>${t}</span>`).join('') +
       `<span>Umbral: ${u ? `${UMBRAL_TXT[u.metodo] || u.metodo} de ${u.anios_completos} años completos, mínimo ${u.minimo_casos} casos` : 'P75 de 5 años completos'}</span>`;
     const ej = S.pron?.ejecucion;
-    $('#m-fuente').textContent = ej ? `Pronóstico ${(ej.estado_validacion || 'experimental').toUpperCase()} · ${nombreModelo(ej.model_id)} · corte de datos ${ej.corte_datos} · horizonte ${f.h * 7} días.` : 'Sin pronóstico vigente.';
+    $('#m-fuente').textContent = ej ? `Pronóstico ${(ej.estado_validacion || 'experimental').toUpperCase()} · ${nombreModelo(ej.model_id)} · corte de datos ${ej.corte_datos} · h = ${f.h}: ${diasH(f.h)} días desde la emisión (${ej.fecha_emision})${ej.casos_hasta_corte && ej.casos_hasta_corte.startsWith('estimados') ? '; casos de partida estimados por distrito' : ''}.` : 'Sin pronóstico vigente.';
   } else if (capa === 'calidad') {
     const c = await api('/calidad/distritos');
     c.forEach((r) => { valores[r.ubigeo] = r; });
@@ -39,7 +39,9 @@ export async function vMapa() {
     leyenda = `<span><i style="background:${COLOR.gris}"></i>Sin datos</span><span><i style="background:#f7fbff;border:1px solid #ccc"></i>0</span>` +
       pal.map((c, i) => `<span><i style="background:${c}"></i>${i ? '≥ ' + fmt(q[i - 1], 1) : '> 0'}</span>`).join('');
     const anio = d.find((r) => r.anio_poblacion)?.anio_poblacion;
-    $('#m-fuente').textContent = `CDC-MINSA (Datos Abiertos), ${f.etiqueta}. ` + (anio ? `Población INEI ${anio}.` : 'Sin población oficial para el período.') +
+    const est = S.estado.casos_estimados;
+    const conEst = est && (!f.hasta || f.hasta >= est.inicio) && (!f.desde || f.desde <= est.fin);
+    $('#m-fuente').textContent = `CDC-MINSA (Datos Abiertos), ${f.etiqueta}. ` + (conEst ? `El período incluye casos ${est.desde}–${est.hasta} ESTIMADOS por distrito (reparto de la serie departamental oficial). ` : '') + (anio ? `Población INEI ${anio}.` : 'Sin población oficial para el período.') +
       (S.estado.simulado ? ' DATOS SIMULADOS.' : '');
   }
   $('#m-leyenda').innerHTML = leyenda;
