@@ -1,0 +1,24 @@
+name: Probar instalador de Windows
+on: workflow_dispatch
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar el instalador publicado y ejecutarlo
+        shell: cmd
+        env:
+          DPI_SIN_ABRIR: "1"
+        run: |
+          curl -fsSL -o "%TEMP%\instalar.cmd" https://rezavalas.github.io/dengue-predict-app/instalador/instalar-dengue-predict-ia.cmd
+          call "%TEMP%\instalar.cmd"
+      - name: Revisar los accesos directos
+        shell: pwsh
+        run: |
+          $sh = New-Object -ComObject WScript.Shell
+          foreach ($d in [Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs')) {
+            $f = Join-Path $d 'DENGUE PREDICT IA.lnk'
+            if (-not (Test-Path $f)) { throw "Falta $f" }
+            $l = $sh.CreateShortcut($f)
+            "$f`n  destino: $($l.TargetPath)`n  argumentos: $($l.Arguments)`n  icono: $($l.IconLocation)"
+            if (-not (Test-Path ($l.IconLocation -replace ',0$',''))) { throw 'Falta el icono' }
+          }

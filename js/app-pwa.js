@@ -118,6 +118,11 @@
         'Listo: busca el ícono de <b>DENGUE PREDICT IA</b> en tu pantalla de inicio o entre tus aplicaciones.'
       ] };
     }
+    if (/windows/i.test(ua)) return { t: 'Instalar en la computadora (Windows)', p: [
+      'Descarga el instalador: <a class="tb-hb" href="instalador/instalar-dengue-predict-ia.cmd" download>instalar-dengue-predict-ia.cmd</a>',
+      'Ábrelo con doble clic. Si Windows dice «Windows protegió su PC», pulsa <b>Más información</b> → <b>Ejecutar de todas formas</b>.',
+      'Listo: el ícono de <b>DENGUE PREDICT IA</b> queda en tu escritorio y en el menú de inicio, y la app se abre en su propia ventana.'
+    ] };
     return { t: 'Instalar en la computadora', p: [
       'Usa <b>Chrome</b> o <b>Edge</b>.',
       'Haz clic en el ícono de instalar ' + IC.instalar + ' al final de la barra de direcciones, o en el menú ' + IC.menu + ' → <b>«Transmitir, guardar y compartir»</b> → <b>«Instalar página como app»</b>.',
