@@ -125,7 +125,7 @@ async function historial(prm) {
 }
 
 const FIJAS = { '/estado': 'estado.json', '/territorios': 'territorios.json', '/mapas/distritos.geojson': 'distritos.geojson',
-  '/mapas/conectividad': 'conectividad.json', '/metricas': 'metricas.json', '/variables': 'variables.json', '/calidad/distritos': 'calidad.json', '/real2026': 'real2026.json' };
+  '/mapas/conectividad': 'conectividad.json', '/mapas/capas': 'capas.json', '/metricas': 'metricas.json', '/variables': 'variables.json', '/calidad/distritos': 'calidad.json', '/real2026': 'real2026.json' };
 
 /** Responde una ruta de la API (/casos?desde=...) con los datos locales. */
 export async function rutaLocal(ruta) {
