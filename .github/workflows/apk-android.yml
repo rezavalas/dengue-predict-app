@@ -33,13 +33,16 @@ jobs:
           # Atajo en la pantalla de inicio al primer uso (Android no lo crea para APK instalados fuera de Play)
           SRC=app/src/main/java/io/github/rezavalas/denguepredictia
           cp "$GITHUB_WORKSPACE/.github/android/extra/DpiAtajo.java" "$SRC/"
-          python3 - "$SRC/LauncherActivity.java" <<'PY'
+          python3 - "$SRC/LauncherActivity.java" "$GITHUB_WORKSPACE/.github/android/extra/LauncherExtra.java.txt" <<'PY'
           import re, sys
           f = sys.argv[1]; s = open(f).read()
-          s = re.sub(r"(super\.onCreate\(savedInstanceState\);)", r"\1\n        DpiAtajo.pedir(this);", s, count=1)
+          extra = open(sys.argv[2]).read()
+          i = s.rstrip().rfind("}")
+          s = s[:i] + extra + "\n}\n"
           open(f, "w").write(s)
           PY
-          grep -n "DpiAtajo" "$SRC/LauncherActivity.java"
+          grep -q "^import android.os.Handler;" "$SRC/LauncherActivity.java" || sed -i "0,/^import /s//import android.os.Handler;\nimport /" "$SRC/LauncherActivity.java"
+          cat "$SRC/LauncherActivity.java"
           grep -q "androidx.core:core" app/build.gradle || sed -i "s/^dependencies {/dependencies {\n    implementation 'androidx.core:core:1.12.0'/" app/build.gradle
           grep -n "androidx.core" app/build.gradle
           yes "" | bubblewrap build --skipPwaValidation

@@ -1,0 +1,28 @@
+
+    // --- DENGUE PREDICT IA: ícono en la pantalla de inicio al primer uso ---
+    // La app se abre DESPUÉS de que el usuario responde el diálogo del lanzador (si no, Chrome lo tapa).
+    private boolean dpiEsperando = false;
+    private boolean dpiPausado = false;
+
+    @Override
+    protected boolean shouldLaunchImmediately() {
+        dpiEsperando = DpiAtajo.pedir(this);
+        if (dpiEsperando) {
+            new Handler(getMainLooper()).postDelayed(() -> {
+                if (dpiEsperando && !dpiPausado) { dpiEsperando = false; launchTwa(); }   // no apareció el diálogo
+            }, 4000);
+        }
+        return !dpiEsperando;
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        dpiPausado = true;
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (dpiEsperando && dpiPausado) { dpiEsperando = false; launchTwa(); }
+    }

@@ -26,9 +26,17 @@ jobs:
             python3 .github/prueba/boton.py ui.xml > tap.txt
             echo "Botón del diálogo: $(cat tap.txt)"
             if [ -s tap.txt ]; then adb shell input tap $(cat tap.txt); fi
-            sleep 25
+            sleep 12
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null && adb pull /sdcard/ui.xml ui.xml >/dev/null
+            python3 .github/prueba/boton.py ui.xml "accept & continue" "use without an account" > tap2.txt
+            if [ -s tap2.txt ]; then adb shell input tap $(cat tap2.txt); fi
+            sleep 6
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null && adb pull /sdcard/ui.xml ui.xml >/dev/null
+            python3 .github/prueba/boton.py ui.xml "no thanks" "no, thanks" "got it" > tap3.txt
+            if [ -s tap3.txt ]; then adb shell input tap $(cat tap3.txt); fi
+            sleep 20
             adb exec-out screencap -p > 2_app_abierta.png
-            adb shell dumpsys shortcut | grep -i -A3 "denguepredictia" | grep -i "pinned\|dengue-predict-inicio" | head -5
+            adb shell dumpsys shortcut | grep -i "dengue-predict-inicio" | head -3
             adb shell dumpsys activity activities | grep -i "mResumedActivity\|topResumedActivity" | head -3
             adb shell input keyevent KEYCODE_HOME
             sleep 3
