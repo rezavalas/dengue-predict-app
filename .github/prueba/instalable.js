@@ -2,9 +2,10 @@
 const { chromium, devices } = require('playwright');
 const URL_APP = process.argv[2] || 'https://rezavalas.github.io/dengue-predict-app/';
 (async () => {
-  const b = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
   for (const [nombre, opciones] of [['PC', { viewport: { width: 1280, height: 900 } }], ['Android', devices['Pixel 7']]]) {
-    const ctx = await b.newContext(opciones); const p = await ctx.newPage();
+    // perfil normal (no incógnito): Chrome no instala apps en incógnito
+    const ctx = await chromium.launchPersistentContext(`/tmp/perfil-${nombre}-${Date.now()}`, { ...opciones, headless: true });
+    const p = ctx.pages()[0] || await ctx.newPage();
     const errs = []; p.on('pageerror', (e) => errs.push('pageerror ' + e.message));
     p.on('console', (m) => { if (m.type() === 'error') errs.push('console ' + m.text()); });
     p.on('response', (r) => { if (r.status() >= 400) errs.push(`HTTP ${r.status()} ${r.url()}`); });
@@ -28,5 +29,4 @@ const URL_APP = process.argv[2] || 'https://rezavalas.github.io/dengue-predict-a
     await p.screenshot({ path: `captura-${nombre}.png` });
     await ctx.close();
   }
-  await b.close();
 })();
