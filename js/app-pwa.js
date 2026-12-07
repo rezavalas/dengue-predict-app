@@ -113,9 +113,9 @@
     }
     if (ANDROID) {
       return { t: 'Instalar en Android', p: [
-        'Debe estar abierta en <b>Chrome</b>. Si la abriste desde WhatsApp, Facebook u otra app, toca <b>«Abrir en Chrome»</b> aquí abajo, o el menú ' + IC.menu + ' de arriba a la derecha y <b>«Abrir en Chrome»</b>.',
-        'En Chrome, toca el menú ' + IC.menu + ' (arriba a la derecha) y elige <b>«Instalar app»</b>. Si no aparece, elige <b>«Agregar a la pantalla principal»</b> y luego <b>«Instalar»</b>.',
-        'Listo: busca el ícono de <b>DENGUE PREDICT IA</b> en tu pantalla de inicio o entre tus aplicaciones.'
+        'Descarga el instalador: <a class="tb-hb" href="instalador/dengue-predict-ia.apk" download>dengue-predict-ia.apk</a>',
+        'Ábrelo desde la notificación de descarga o desde <b>Descargas</b>. Si Android lo pide, permite <b>«Instalar apps de esta fuente»</b> y toca <b>Instalar</b>.',
+        'Listo: busca el ícono de <b>Dengue Predict</b> entre tus aplicaciones. (También puedes usar el menú ' + IC.menu + ' de Chrome → <b>«Instalar app»</b>.)'
       ] };
     }
     if (/windows/i.test(ua)) return { t: 'Instalar en la computadora (Windows)', p: [
