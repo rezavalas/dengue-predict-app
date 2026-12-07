@@ -12,6 +12,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="estilos.css">
+<script>window.DPI_ESTATICO = true; window.DPI_PWA = true;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__bip = e; setTimeout(() => dispatchEvent(new Event('dpi-instalable'))); });</script>
+<script src="js/app-pwa.js"></script>
+<link rel="icon" type="image/png" href="iconos/favicon-32.png">
 </head>
 <body>
 <header class="barra">
@@ -188,8 +192,6 @@
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/plotly.min.js" charset="utf-8"></script>
 <script src="vendor/plotly-es.js"></script>
-<script>window.DPI_ESTATICO = true; window.DPI_PWA = true;
-addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.DPI_AVISO_INSTALAR = e; dispatchEvent(new Event('dpi-instalable')); });</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

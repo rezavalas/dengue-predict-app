@@ -67,7 +67,6 @@ export async function prepararEstatico() {
 
 /** App web independiente (GitHub Pages): se instala como PWA con su propio ícono, sin Claude. */
 function prepararPWA(meta) {
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   $('#tab-instalar').hidden = false;
   const url = meta.url || location.href.replace(/[#?].*$/, '');
   $('#i-link').textContent = url; $('#i-link').href = url;
@@ -82,19 +81,11 @@ function prepararPWA(meta) {
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const ofrecer = () => {
-    const ev = window.DPI_AVISO_INSTALAR;
     if (instalada) { btn.hidden = true; nota.textContent = 'Ya está abierta como aplicación instalada.'; return; }
-    if (ev) {
-      btn.hidden = false; btn.textContent = 'Instalar DENGUE PREDICT IA';
-      btn.onclick = async () => { ev.prompt(); const r = await ev.userChoice.catch(() => ({}));
-        window.DPI_AVISO_INSTALAR = null; btn.hidden = true;
-        nota.textContent = r.outcome === 'accepted' ? 'Instalada: busque el ícono DENGUE PREDICT IA.' : 'Instalación cancelada.'; };
-      nota.textContent = '';
-    } else {
-      btn.hidden = true;
-      nota.textContent = ios ? 'En iPhone: Safari → Compartir → «Agregar a inicio».'
-        : 'Si no aparece el botón: menú del navegador (⋮) → «Instalar aplicación» o el ícono de instalar en la barra de direcciones.';
-    }
+    btn.hidden = false; btn.textContent = 'Instalar DENGUE PREDICT IA';
+    btn.onclick = () => (window.__tbInstalar ? window.__tbInstalar() : null);
+    nota.textContent = window.__bip ? '' : (ios ? 'En iPhone: Safari → Compartir → «Agregar a inicio».'
+      : 'El botón muestra los pasos para su equipo; en Chrome o Edge también puede usar el ícono de instalar de la barra de direcciones.');
   };
   ofrecer();
   addEventListener('dpi-instalable', ofrecer);
