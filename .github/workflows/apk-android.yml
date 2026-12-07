@@ -20,7 +20,7 @@ jobs:
           npm i -g @bubblewrap/cli@1.23.0
           mkdir -p ~/.bubblewrap
           echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
-          echo "SDK: $ANDROID_HOME"; ls "$ANDROID_HOME" "$ANDROID_HOME/build-tools" | head -20
+          [ -e "$ANDROID_HOME/tools" ] || sudo ln -s "$ANDROID_HOME/cmdline-tools/latest" "$ANDROID_HOME/tools"   # Bubblewrap busca la carpeta tools
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           mkdir -p /tmp/twa && cp .github/android/twa-manifest.json /tmp/twa/ && cd /tmp/twa
           keytool -genkeypair -keystore android.keystore -alias dengue -keyalg RSA -keysize 2048 -validity 10000 \
