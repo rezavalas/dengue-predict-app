@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DENGUE PREDICT IA · Norte del Perú</title>
+<meta name="theme-color" content="#0b4f6c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Dengue IA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="barra">
+  <div class="marca"><span class="logo">🦟</span><div><b>DENGUE PREDICT IA</b><small>Tumbes · Piura · Lambayeque · La Libertad</small></div></div>
+  <div id="estado-datos" class="estado-datos"></div>
+  <div class="usuario"><span id="usuario-nombre"></span> <button id="btn-salir" class="sec" hidden>Salir</button></div>
+</header>
+<div id="aviso" class="aviso">Información experimental: no es una alerta oficial ni una indicación clínica.</div>
+
+<section id="login" class="login" hidden>
+  <form id="form-login">
+    <h2>Ingresar</h2>
+    <label>Usuario <input name="usuario" autocomplete="username" required></label>
+    <label>Clave <input name="clave" type="password" autocomplete="current-password" required></label>
+    <button type="submit">Ingresar</button>
+    <p id="login-error" class="error"></p>
+    <p class="nota"><a href="/instalar">Instalar en el celular o la PC</a></p>
+  </form>
+</section>
+
+<main id="app" hidden>
+  <div class="filtros">
+    <label>Departamento <select id="f-dep"><option value="">Los cuatro</option></select></label>
+    <label>Provincia <select id="f-prov"><option value="">Todas</option></select></label>
+    <label>Distrito <select id="f-dist"><option value="">Todos</option></select></label>
+    <label>Año epidemiológico <select id="f-anio"><option value="">Por fechas</option></select></label>
+    <label>Desde <input type="date" id="f-desde"></label>
+    <label>Hasta <input type="date" id="f-hasta"></label>
+    <label hidden>Semana desde <input type="number" id="f-sd" min="1" max="53" value="1" class="corto"></label>
+    <label hidden>Semana hasta <input type="number" id="f-sh" min="1" max="53" value="53" class="corto"></label>
+    <label>Diagnóstico <select id="f-clas"><option value="">Confirmados + probables</option><option value="confirmado">Confirmados</option><option value="probable">Probables</option></select></label>
+    <label>Horizonte <select id="f-h"><option value="1">7 días</option><option value="2" selected>14 días</option><option value="3">21 días</option><option value="4">28 días</option></select></label>
+  </div>
+  <nav class="pestanas" id="pestanas">
+    <button data-v="resumen" class="activa">Resumen</button>
+    <button data-v="mapa">Mapa</button>
+    <button data-v="evolucion">Evolución</button>
+    <button data-v="comparacion">Comparación</button>
+    <button data-v="clima">Clima y El Niño</button>
+    <button data-v="real2026" data-permiso="ver_pronosticos">2026: real vs. simulado</button>
+    <button data-v="alertas" data-permiso="ver_alertas">Alertas</button>
+    <button data-v="investigacion" data-permiso="investigacion">Modelos e investigación</button>
+    <button data-v="datos" data-permiso="ver_agregados">Fuentes y calidad</button>
+    <button data-v="admin" data-permiso="administrar">Administración</button>
+    <button data-v="instalar" id="tab-instalar" hidden>Instalar</button>
+  </nav>
+
+  <section class="vista activa" id="v-resumen">
+    <div class="kpis" id="kpis"></div>
+    <div class="dos">
+      <div class="tarjeta"><h3>Casos semanales y proyección</h3><div id="g-resumen" class="grafico"></div></div>
+      <div class="tarjeta"><h3>Distritos con mayor probabilidad de superar su umbral</h3><div id="t-top"></div></div>
+    </div>
+  </section>
+
+  <section class="vista" id="v-mapa">
+    <div class="tarjeta">
+      <div class="fila"><h3>Mapa distrital</h3>
+        <label>Capa <select id="m-capa"><option value="riesgo">Riesgo pronosticado (semáforo)</option><option value="incidencia">Incidencia del período</option><option value="casos">Casos del período</option><option value="calidad">Calidad de la información</option></select></label>
+        <label><input type="checkbox" id="m-red"> Conectividad geográfica (proxy)</label>
+      </div>
+      <div id="mapa" class="mapa"></div>
+      <div id="m-leyenda" class="leyenda"></div>
+      <p class="nota" id="m-fuente"></p>
+    </div>
+  </section>
+
+  <section class="vista" id="v-evolucion">
+    <div class="tarjeta"><h3>Evolución del territorio seleccionado</h3><div id="g-evolucion" class="grafico alto"></div>
+      <p class="nota">Línea continua: casos notificados. Rombos y bandas: proyección experimental (mediana, intervalos de 50 % y 90 %). La proyección no corrige el retraso de notificación. Incidencia con la población del INEI de cada año.</p><p class="nota" id="e-den"></p></div>
+    <div class="tarjeta" id="e-historial" hidden><h3>Historial de pronósticos del distrito</h3><div id="g-historial" class="grafico"></div><p class="nota" id="e-hist-nota"></p></div>
+  </section>
+
+  <section class="vista" id="v-comparacion">
+    <div class="dos">
+      <div class="tarjeta"><h3>Incidencia por departamento (por 100 000 hab.)</h3><div id="g-comp" class="grafico"></div></div>
+      <div class="tarjeta"><h3>Casos e incidencia</h3><div id="t-comp"></div><p class="nota" id="comp-nota"></p></div>
+    </div>
+  </section>
+
+  <section class="vista" id="v-clima">
+    <div class="dos">
+      <div class="tarjeta"><div class="fila"><h3>Clima semanal del distrito <span id="c-dist"></span></h3><label>Fuente <select id="c-fuente"></select></label></div>
+        <div id="g-clima" class="grafico alto"></div>
+        <div class="fila"><label>Otra variable <select id="c-var"></select></label></div><div id="g-clima2" class="grafico"></div>
+        <p class="nota" id="c-nota"></p></div>
+      <div class="tarjeta"><h3>El Niño: Niño 1+2, Niño 3.4, ICEN y ONI</h3><div id="g-enso" class="grafico alto"></div><p class="nota" id="c-enso-nota"></p></div>
+    </div>
+    <div class="tarjeta" id="c-estaciones" hidden><h3>Estaciones del SENAMHI (uso interno)</h3><select id="c-est"></select><div id="g-est" class="grafico"></div></div>
+  </section>
+
+  <section class="vista" id="v-alertas">
+    <div class="tarjeta"><div class="fila"><h3>Alertas experimentales (horizonte prioritario: 14 días)</h3>
+      <span id="a-desc"></span></div>
+      <p class="nota">Revisión humana obligatoria. Aprobar una alerta es interno: no envía avisos al público ni activa fumigación o triaje.</p>
+      <div id="t-alertas"></div></div>
+  </section>
+
+  <section class="vista" id="v-investigacion">
+    <div class="dos">
+      <div class="tarjeta"><div class="fila"><h3>Modelos M1–M4 frente a las referencias (validación retrospectiva)</h3><span id="i-desc-met"></span></div><div id="t-metricas"></div><p class="nota" id="i-nota"></p></div>
+      <div class="tarjeta"><h3>Calibración de la probabilidad de superar el umbral</h3><div id="g-cal" class="grafico"></div></div>
+    </div>
+    <div class="tarjeta"><div class="fila"><h3>Comparación de umbrales de brote</h3><span id="i-desc-umb"></span></div><div id="t-umbrales"></div><p class="nota" id="u-nota"></p></div>
+    <div class="dos">
+      <div class="tarjeta solo-servidor"><div class="fila"><h3>Rezagos clima–casos</h3>
+        <select id="i-var"><option value="tmed">T media</option><option value="tmax">T máxima</option><option value="tmin">T mínima</option><option value="pp">Lluvia</option><option value="hr">Humedad</option></select></div>
+        <div id="g-rez" class="grafico"></div><p class="nota">Spearman, exploratorio: no implica causalidad.</p></div>
+      <div class="tarjeta"><div class="solo-servidor"><h3>Autocorrelación espacial</h3><button id="i-moran">Calcular I de Moran del período</button><div id="i-moran-res"></div></div>
+        <h3>Descargas</h3><p>Casos por distrito: <span id="d-casos"></span></p><p>Pronósticos: <span id="d-pron"></span></p></div>
+    </div>
+  </section>
+
+  <section class="vista" id="v-real2026">
+    <div class="tarjeta"><div class="fila"><h3>Casos semanales 2026: lo que pasó y lo que simularon los modelos</h3>
+      <select id="r26-dep" aria-label="Departamento"></select></div>
+      <div id="g-r26" class="grafico"></div>
+      <p class="nota">Los modelos simularon 2026 sin ver ningún caso de 2026: solo los casos hasta diciembre de 2025, el clima y El Niño observados. Es una prueba de si el modelo anticipa la temporada por sí solo. Experimental.</p></div>
+    <div class="tarjeta"><h3>¿Funciona el modelo? Métricas por departamento</h3><div id="t-r26-met"></div></div>
+    <div class="dos">
+      <div class="tarjeta"><h3>Costa norte 2026 (hasta la SE 47)</h3><div id="t-r26-dep"></div><h3>Casos por año</h3><div id="t-r26-anual"></div></div>
+      <div class="tarjeta"><h3>Indicadores nacionales</h3><div id="t-r26-peru"></div></div>
+    </div>
+    <p class="nota" id="r26-nota"></p>
+  </section>
+
+  <section class="vista" id="v-datos">
+    <div class="tarjeta"><div class="fila"><h3>Variables: fuente, tipo, unidad y última fecha disponible</h3><span id="v-desc"></span></div><div id="t-variables"></div><p class="nota" id="v-nota"></p></div>
+    <div class="tarjeta"><div class="fila"><h3>Calidad de la información por distrito</h3><span id="q-desc"></span></div><p class="nota" id="q-resumen"></p><div id="t-calidad"></div></div>
+  </section>
+
+  <section class="vista" id="v-instalar">
+    <div class="instalar">
+      <div class="tarjeta qr-tarjeta"><h3>Abrir en otro equipo</h3>
+        <img id="i-qr" class="qr" alt="Código QR con el link de la aplicación" hidden>
+        <p><a id="i-link" href="#"></a></p><button id="i-copiar" class="sec2">Copiar link</button>
+        <p class="nota solo-claude">El link abre la aplicación en Claude. Solo la ven las personas con quienes usted la comparta desde el menú «Compartir» de Claude.</p>
+        <p class="nota solo-pwa" hidden>Cualquier persona con el link puede abrirla e instalarla; no necesita cuenta.</p></div>
+      <div class="tarjeta"><h3>Instalar</h3>
+        <button id="i-pc" hidden>Instalar en esta PC</button><p class="nota" id="i-pc-nota"></p>
+        <div class="solo-claude"><h3>En la PC (Windows o Mac)</h3>
+        <ol><li>Instale la app de escritorio de Claude (claude.com/download) e inicie sesión.</li>
+          <li>Abra este link en esa app.</li>
+          <li>Pulse <b>Instalar en esta PC</b> (o, en el menú «Compartir» del artifact, <b>Install as app</b>). Queda con ventana e ícono propios; necesita internet y su sesión de Claude.</li></ol>
+        <h3>En el celular (Android o iPhone)</h3>
+        <ol><li>Escanee el código QR con la cámara.</li>
+          <li>Ábralo con la app de Claude (con su cuenta) o con el navegador.</li>
+          <li>Para tenerla a mano: en el navegador, menú ⋮ o Compartir → <b>Agregar a la pantalla de inicio</b>.</li></ol></div>
+        <div class="solo-pwa" hidden>
+        <h3>Android (Chrome)</h3><ol><li>Escanee el QR o abra el link en Chrome.</li><li>Toque <b>Instalar</b>, o menú ⋮ → <b>Instalar app</b>.</li></ol>
+        <h3>iPhone (Safari)</h3><ol><li>Abra el link en Safari.</li><li>Toque <b>Compartir</b> → <b>Agregar a inicio</b>.</li></ol>
+        <h3>Computadora (Chrome o Edge)</h3><ol><li>Abra el link y pulse <b>Instalar DENGUE PREDICT IA</b> o el ícono de instalar en la barra de direcciones.</li><li>Queda en el menú Inicio y el escritorio con su ícono.</li></ol></div>
+        <p class="nota" id="i-datos"></p>
+        <p class="nota">Esta versión trae los datos del último entrenamiento y se actualiza cuando se vuelve a publicar. Información experimental: no es una alerta oficial.</p></div>
+    </div>
+  </section>
+
+  <section class="vista" id="v-admin">
+    <div class="dos">
+      <div class="tarjeta"><h3>Fuentes</h3><div id="t-fuentes"></div><h3>Ingestas</h3><div id="t-ingestas"></div></div>
+      <div class="tarjeta"><h3>Carga autorizada de casos</h3>
+        <form id="f-carga"><input type="file" name="archivo" accept=".csv" required> <button>Cargar</button></form><p id="carga-res" class="nota"></p>
+        <h3>Modelos</h3><button id="b-sincronizar">Sincronizar con el último entrenamiento</button> <button id="b-ejecutar">Reentrenar aquí (solo local)</button><p id="ejec-res" class="nota"></p>
+        <h3>Versiones y corridas</h3><div id="t-ejecuciones"></div>
+        <h3>Nuevo usuario</h3>
+        <form id="f-usuario" class="mini"><input name="user_id" placeholder="usuario" required><input name="nombre" placeholder="nombre" required>
+          <select name="rol"></select><input name="ambito" placeholder="ámbito (* o 20 = Piura)" value="*"><input name="clave" type="password" placeholder="clave (10+)" required><button>Crear</button></form>
+        <div id="t-usuarios"></div></div>
+    </div>
+    <div class="tarjeta"><h3>Auditoría</h3><div id="t-auditoria"></div></div>
+  </section>
+</main>
+<footer>DENGUE PREDICT IA v0.1 · Proyecto de investigación · Datos: CDC-MINSA, ERA5-Land (Copernicus), NASA POWER, SENAMHI (solo validación interna), NOAA, IGP/ENFEN, INEI · App web pública experimental</footer>
+<script src="vendor/maplibre-gl.js"></script>
+<script src="vendor/plotly.min.js" charset="utf-8"></script>
+<script src="vendor/plotly-es.js"></script>
+<script>window.DPI_ESTATICO = true; window.DPI_PWA = true;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.DPI_AVISO_INSTALAR = e; dispatchEvent(new Event('dpi-instalable')); });</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

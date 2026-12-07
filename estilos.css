@@ -1,0 +1,40 @@
+:root{--azul:#0b4f6c;--azul2:#01baef;--fondo:#f3f6f8;--borde:#d7dee3;--texto:#1d2b33;--verde:#2e9e44;--amarillo:#f2c230;--naranja:#f08a24;--rojo:#d62828;--gris:#9aa5ad}
+[hidden]{display:none !important}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--texto);font-size:14px}
+.barra{display:flex;align-items:center;gap:16px;padding:8px 16px;background:var(--azul);color:#fff;flex-wrap:wrap}
+.marca{display:flex;gap:8px;align-items:center}.marca b{display:block;letter-spacing:.5px}.marca small{opacity:.8}.logo{font-size:26px}
+.estado-datos{flex:1;font-size:12px;opacity:.9}.usuario{font-size:13px}
+.aviso{background:#fff4d6;border-bottom:1px solid #f2c230;padding:6px 16px;font-size:12.5px}.aviso.simulado{background:#ffe0e0;border-color:var(--rojo);font-weight:600}
+button,.boton{background:var(--azul);color:#fff;border:0;border-radius:6px;padding:6px 12px;cursor:pointer;font-size:13px;text-decoration:none;display:inline-block}
+button.sec{background:transparent;border:1px solid #fff}button:disabled{opacity:.5}
+.login{display:flex;justify-content:center;padding:60px 16px}.login form{background:#fff;padding:24px;border-radius:10px;width:320px;display:grid;gap:12px;border:1px solid var(--borde)}
+.login input{width:100%;padding:8px;border:1px solid var(--borde);border-radius:6px}.error{color:var(--rojo)}
+.filtros{display:flex;flex-wrap:wrap;gap:10px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--borde)}
+.filtros label{display:flex;flex-direction:column;font-size:11.5px;color:#4b5b66;gap:2px}
+select,input{padding:5px 6px;border:1px solid var(--borde);border-radius:6px;font-size:13px;background:#fff}
+.pestanas{display:flex;gap:4px;padding:8px 16px 0;overflow-x:auto}.pestanas button{background:#dfe8ee;color:var(--texto);border-radius:8px 8px 0 0;white-space:nowrap}
+.pestanas button.activa{background:#fff;color:var(--azul);font-weight:600}
+.vista{display:none;padding:12px 16px}.vista.activa{display:block}
+.tarjeta{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:12px 14px;margin-bottom:12px;min-width:0}
+.tarjeta h3{margin:0 0 8px;font-size:15px}.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fila{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.fila h3{margin:0;flex:1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:10px 12px}.kpi .v{font-size:24px;font-weight:700;color:var(--azul)}
+.kpi .t{font-size:12px;color:#4b5b66}.kpi .s{font-size:11.5px;color:#6b7a84}
+.grafico{height:320px}.grafico.alto{height:440px}.mapa{height:560px;border-radius:8px}
+.leyenda{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;margin-top:6px}.leyenda i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.nota{font-size:12px;color:#5d6d77;margin:6px 0 0}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:5px 6px;border-bottom:1px solid #edf1f3;text-align:left}th{background:#f6f9fa;position:sticky;top:0}
+.tabla{max-height:460px;overflow:auto}
+.chip{padding:2px 8px;border-radius:10px;color:#fff;font-size:11.5px;font-weight:600}.verde{background:var(--verde)}.amarillo{background:var(--amarillo);color:#222}.naranja{background:var(--naranja)}.rojo{background:var(--rojo)}.gris{background:var(--gris)}
+.mini{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.mini input,.mini select{width:auto}
+footer{padding:12px 16px;font-size:11.5px;color:#5d6d77}
+@media (max-width:900px){.dos{grid-template-columns:1fr}.mapa{height:420px}.grafico.alto{height:360px}}
+@media (max-width:700px){.estado-datos{flex-basis:100%;order:3;font-size:11.5px}.barra{gap:6px}}
+.corto{width:70px}.marca-ins{color:#a14a00}button.sec2{background:transparent;color:#333;border:1px solid #999}
+.tarjeta p .boton,.fila .boton{margin-left:2px}
+.estatico .solo-servidor{display:none}
+.instalar{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:12px}.qr-tarjeta{text-align:center}
+.qr{width:100%;max-width:260px;height:auto;image-rendering:pixelated;background:#fff;border-radius:8px}
+.instalar ol{padding-left:20px;margin:6px 0 12px}.instalar li{margin:4px 0}#i-link{word-break:break-all}
+@media (max-width:700px){.instalar{grid-template-columns:1fr}}
