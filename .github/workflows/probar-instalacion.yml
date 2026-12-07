@@ -1,0 +1,19 @@
+name: Probar instalación
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: URL de la app
+        default: https://rezavalas.github.io/dengue-predict-app/
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node .github/prueba/instalable.js "${{ inputs.url }}"
+      - run: node .github/prueba/instalable.js "https://rezavalas.github.io/elninopiura/"
+      - uses: actions/upload-artifact@v4
+        with: { name: capturas, path: "captura-*.png" }
