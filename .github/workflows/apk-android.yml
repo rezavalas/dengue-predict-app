@@ -22,10 +22,26 @@ jobs:
           echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
           [ -e "$ANDROID_HOME/tools" ] || sudo ln -s "$ANDROID_HOME/cmdline-tools/latest" "$ANDROID_HOME/tools"   # Bubblewrap busca la carpeta tools
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          mkdir -p /tmp/twa && cp .github/android/twa-manifest.json /tmp/twa/ && cd /tmp/twa
+          mkdir -p /tmp/twa && cp .github/android/twa-manifest.json /tmp/twa/
+          # Versión creciente (número de armado): permite reconocer y actualizar versiones
+          jq --argjson v "$GITHUB_RUN_NUMBER" '.appVersionCode = (100 + $v) | .appVersionName = "0.1.\($v)" | .appVersion = "0.1.\($v)"' \
+            /tmp/twa/twa-manifest.json > /tmp/m.json && mv /tmp/m.json /tmp/twa/twa-manifest.json
+          cd /tmp/twa
           keytool -genkeypair -keystore android.keystore -alias dengue -keyalg RSA -keysize 2048 -validity 10000 \
             -storepass "$CLAVE" -keypass "$CLAVE" -dname "CN=DENGUE PREDICT IA, O=Proyecto de investigacion, C=PE"
           yes "" | bubblewrap update --skipVersionUpgrade
+          # Atajo en la pantalla de inicio al primer uso (Android no lo crea para APK instalados fuera de Play)
+          SRC=app/src/main/java/io/github/rezavalas/denguepredictia
+          cp "$GITHUB_WORKSPACE/.github/android/extra/DpiAtajo.java" "$SRC/"
+          python3 - "$SRC/LauncherActivity.java" <<'PY'
+          import re, sys
+          f = sys.argv[1]; s = open(f).read()
+          s = re.sub(r"(super\.onCreate\(savedInstanceState\);)", r"\1\n        DpiAtajo.pedir(this);", s, count=1)
+          open(f, "w").write(s)
+          PY
+          grep -n "DpiAtajo" "$SRC/LauncherActivity.java"
+          grep -q "androidx.core:core" app/build.gradle || sed -i "s/^dependencies {/dependencies {\n    implementation 'androidx.core:core:1.12.0'/" app/build.gradle
+          grep -n "androidx.core" app/build.gradle
           yes "" | bubblewrap build --skipPwaValidation
           rm -f android.keystore
           ls -la
