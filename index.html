@@ -56,6 +56,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__bi
     <button data-v="comparacion">Comparación</button>
     <button data-v="clima">Clima y El Niño</button>
     <button data-v="real2026" data-permiso="ver_pronosticos">2026: real vs. simulado</button>
+    <button data-v="proy2027" data-permiso="ver_pronosticos">Proyección 2027</button>
     <button data-v="alertas" data-permiso="ver_alertas">Alertas</button>
     <button data-v="investigacion" data-permiso="investigacion">Modelos e investigación</button>
     <button data-v="datos" data-permiso="ver_agregados">Fuentes y calidad</button>
@@ -140,6 +141,16 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__bi
       <div class="tarjeta"><h3>Indicadores nacionales</h3><div id="t-r26-peru"></div></div>
     </div>
     <p class="nota" id="r26-nota"></p>
+  </section>
+
+  <section class="vista" id="v-proy2027">
+    <div class="tarjeta"><div class="fila"><h3>Proyección semanal hasta fines de 2027</h3>
+      <select id="p27-dep" aria-label="Departamento"></select></div>
+      <div id="g-p27" class="grafico"></div>
+      <p class="nota">A la izquierda de la línea punteada, los casos reales (2026 hasta la SE 47). A la derecha, lo que proyectan los modelos semana a semana. Es un escenario experimental, no un pronóstico oficial: más allá de unas semanas el clima es el promedio histórico y El Niño se mantiene como está ahora.</p></div>
+    <div class="tarjeta"><h3>Total proyectado para 2027 por departamento</h3><div id="t-p27-dep"></div></div>
+    <div class="tarjeta"><h3>Distritos con más casos proyectados en 2027</h3><div id="t-p27-dist"></div></div>
+    <p class="nota" id="p27-nota"></p>
   </section>
 
   <section class="vista" id="v-datos">

@@ -10,10 +10,11 @@ import { vAlertas } from './vistas/alertas.js';
 import { enlazarInvestigacion, vInvestigacion } from './vistas/investigacion.js';
 import { vDatos } from './vistas/datos.js';
 import { vReal2026 } from './vistas/real2026.js';
+import { vProy2027 } from './vistas/proy2027.js';
 import { enlazarAdmin, vAdmin } from './vistas/admin.js';
 
 const VISTAS = { resumen: vResumen, mapa: vMapa, evolucion: vEvolucion, comparacion: vComparacion, clima: vClima,
-  real2026: vReal2026, alertas: vAlertas, investigacion: vInvestigacion, datos: vDatos, admin: vAdmin, instalar: async () => {} };
+  real2026: vReal2026, proy2027: vProy2027, alertas: vAlertas, investigacion: vInvestigacion, datos: vDatos, admin: vAdmin, instalar: async () => {} };
 
 function salir() {
   localStorage.removeItem('dpi_token'); S.token = null;
