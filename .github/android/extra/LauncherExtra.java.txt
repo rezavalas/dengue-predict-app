@@ -24,5 +24,8 @@
     @Override
     protected void onResume() {
         super.onResume();
-        if (dpiEsperando && dpiPausado) { dpiEsperando = false; launchTwa(); }
+        if (dpiEsperando && dpiPausado) {   // pequeña pausa: deja cerrar el diálogo del lanzador
+            dpiEsperando = false;
+            new Handler(getMainLooper()).postDelayed(this::launchTwa, 700);
+        }
     }

@@ -41,5 +41,13 @@ jobs:
             adb shell input keyevent KEYCODE_HOME
             sleep 3
             adb exec-out screencap -p > 3_pantalla_inicio.png
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null && adb pull /sdcard/ui.xml ui.xml >/dev/null
+            python3 .github/prueba/boton.py ui.xml "nada" > /dev/null
+            adb shell monkey -p io.github.rezavalas.denguepredictia -c android.intent.category.LAUNCHER 1
+            sleep 15
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null && adb pull /sdcard/ui.xml ui.xml >/dev/null
+            python3 .github/prueba/boton.py ui.xml "nada" > /dev/null
+            adb shell dumpsys activity activities | grep -i "topResumedActivity" | head -2
+            adb exec-out screencap -p > 4_segunda_apertura.png
       - uses: actions/upload-artifact@v4
         with: { name: capturas-android, path: "*.png" }
