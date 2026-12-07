@@ -1,0 +1,38 @@
+name: Instalador Android (APK)
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: android-actions/setup-android@v3
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Armar el APK con Bubblewrap
+        run: |
+          # Clave de firma temporal: se crea en cada armado y no se guarda en ningún lado.
+          # (Para instalar una versión nueva, primero se desinstala la anterior.)
+          CLAVE=$(openssl rand -hex 16); echo "::add-mask::$CLAVE"
+          export BUBBLEWRAP_KEYSTORE_PASSWORD="$CLAVE" BUBBLEWRAP_KEY_PASSWORD="$CLAVE"
+          npm i -g @bubblewrap/cli@1.23.0
+          mkdir -p ~/.bubblewrap
+          echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
+          yes | sdkmanager --licenses > /dev/null || true
+          mkdir -p /tmp/twa && cp .github/android/twa-manifest.json /tmp/twa/ && cd /tmp/twa
+          keytool -genkeypair -keystore android.keystore -alias dengue -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$CLAVE" -keypass "$CLAVE" -dname "CN=DENGUE PREDICT IA, O=Proyecto de investigacion, C=PE"
+          yes "" | bubblewrap update --skipVersionUpgrade
+          yes "" | bubblewrap build --skipPwaValidation
+          rm -f android.keystore
+          ls -la
+          mkdir -p "$GITHUB_WORKSPACE/instalador"
+          cp app-release-signed.apk "$GITHUB_WORKSPACE/instalador/dengue-predict-ia.apk"
+      - name: Publicar el APK en la app
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add instalador/dengue-predict-ia.apk
+          git commit -m "Instalador Android (APK)" && git push
