@@ -8,6 +8,7 @@ export const NIVEL_TXT = { verde: 'Bajo', amarillo: 'Moderado', naranja: 'Alto',
 export const MODELOS = {
   persistencia: 'Referencia: persistencia (última semana)', estacional: 'Referencia estacional (misma semana, años previos)',
   M1: 'M1 · epidemiológicas', M2: 'M2 · + meteorológicas', M3: 'M3 · + oceanográficas (ENSO)', M4: 'M4 · + espaciales (vecinos)',
+  M5: 'M5 · + índice aédico estimado (EXPERIMENTAL)',
 };
 export const UMBRAL_TXT = { p75: 'P75', p90: 'P90', p95: 'P95', canal_endemico: 'Canal endémico', media_2de: 'Media + 2 DE' };
 export const $ = (s) => document.querySelector(s);

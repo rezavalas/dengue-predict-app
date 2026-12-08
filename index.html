@@ -86,7 +86,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__bi
 
   <section class="vista" id="v-evolucion">
     <div class="tarjeta"><h3>Evolución del territorio seleccionado</h3><div id="g-evolucion" class="grafico alto"></div>
-      <p class="nota">Azul continua: casos observados (notificados por distrito). Marrón discontinua: casos estimados por distrito. Rombos y bandas naranjas: proyección experimental (mediana, intervalos de 50 % y 90 %). La proyección no corrige el retraso de notificación. Incidencia con la población del INEI de cada año.</p><p class="nota" id="e-den"></p></div>
+      <p class="nota">Azul continua: casos observados (notificados por distrito). Marrón discontinua: casos estimados por distrito (serie oficial del departamento repartida según el mapa de casos por distrito de la sala CDC). Rombos y bandas naranjas: proyección experimental (mediana, intervalos de 50 % y 90 %). La proyección no corrige el retraso de notificación. Incidencia con la población del INEI de cada año.</p><p class="nota" id="e-den"></p></div>
     <div class="tarjeta" id="e-historial" hidden><h3>Historial de pronósticos del distrito</h3><div id="g-historial" class="grafico"></div><p class="nota" id="e-hist-nota"></p></div>
   </section>
 

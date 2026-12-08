@@ -43,7 +43,7 @@ export async function vMapa() {
     const anio = d.find((r) => r.anio_poblacion)?.anio_poblacion;
     const est = S.estado.casos_estimados;
     const conEst = est && (!f.hasta || f.hasta >= est.inicio) && (!f.desde || f.desde <= est.fin);
-    $('#m-fuente').textContent = `CDC-MINSA (Datos Abiertos), ${f.etiqueta}. ` + (conEst ? `El período incluye casos ${est.desde}–${est.hasta} ESTIMADOS por distrito (reparto de la serie departamental oficial). ` : '') + (anio ? `Población INEI ${anio}.` : 'Sin población oficial para el período.') +
+    $('#m-fuente').textContent = `CDC-MINSA (Datos Abiertos), ${f.etiqueta}. ` + (conEst ? `El período incluye casos ${est.desde}–${est.hasta} ESTIMADOS por distrito (mapa CDC: reparto de la serie departamental oficial). ` : '') + (anio ? `Población INEI ${anio}.` : 'Sin población oficial para el período.') +
       (S.estado.simulado ? ' DATOS SIMULADOS.' : '');
   }
   $('#m-leyenda').innerHTML = leyenda;
