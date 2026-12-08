@@ -125,6 +125,11 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__bi
         <select id="i-rvar"><option value="tmed">T media</option><option value="tmax">T máxima</option><option value="tmin">T mínima</option><option value="pp">Lluvia</option><option value="hr">Humedad</option><option value="tsup">T de superficie (ERA5-Land)</option><option value="suelo">Humedad del suelo</option><option value="nino12_anom">Niño 1+2 (anomalía)</option><option value="nino34_anom">Niño 3.4 (anomalía)</option></select>
         <select id="i-rserie"><option value="anomalia">Anomalías (sin ciclo estacional)</option><option value="original">Serie original</option></select></div>
       <div id="g-rezdep" class="grafico"></div><p class="nota" id="i-rez-nota"></p></div>
+    <div class="tarjeta"><div class="fila"><h3>Desempeño desagregado (validación retrospectiva, solo semanas observadas)</h3>
+        <select id="i-dsg" aria-label="Desagregación"><option value="por_departamento_horizonte">Por departamento</option><option value="por_temporada">Por temporada epidémica (julio-junio)</option><option value="por_condicion">Sobre / bajo el umbral epidémico</option><option value="por_departamento_temporada">Departamento × temporada (14 días)</option><option value="por_distrito">Por distrito (14 días)</option></select>
+        <span id="i-desc-dsg"></span></div>
+      <div id="t-dsg" class="tabla-alta"></div><p class="nota" id="i-dsg-nota"></p></div>
+    <div class="tarjeta" id="i-v012"><h3>Estudios experimentales V01.2</h3><div id="t-v012"></div></div>
     <div class="dos">
       <div class="tarjeta"><h3>Fechas de publicación de los índices oceánicos</h3><div id="t-auditoria"></div><p class="nota" id="i-aud-nota"></p></div>
       <div class="tarjeta"><h3>Completitud: datos faltantes frente a ceros</h3><div id="t-completitud"></div><p class="nota">Celdas = distrito × semana. «Cero notificado» es un dato (0 casos); «sin dato» es información que no existe todavía y nunca se rellena con 0. Clima sin dato: semanas con menos de 4 días válidos.</p></div>
@@ -156,6 +161,10 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__bi
       <select id="p27-dep" aria-label="Departamento"></select></div>
       <div id="g-p27" class="grafico"></div>
       <p class="nota">A la izquierda de la línea punteada, los casos reales (2026 hasta la SE 47). A la derecha, lo que proyectan los modelos semana a semana. Es un escenario experimental, no un pronóstico oficial: más allá de unas semanas el clima es el promedio histórico y El Niño se mantiene como está ahora.</p></div>
+    <div class="tarjeta" id="p27-esc-tarjeta"><h3>Escenarios climáticos alternativos para 2027 (modelo M3, con El Niño)</h3>
+      <div id="g-p27-esc" class="grafico"></div>
+      <div id="t-p27-esc"></div>
+      <p class="nota" id="p27-esc-nota">Cada línea supone una evolución distinta de El Niño y del clima después del último dato. No son probabilidades: muestran cuánto depende la proyección del supuesto climático.</p></div>
     <div class="tarjeta"><h3>Total proyectado para 2027 por departamento</h3><div id="t-p27-dep"></div></div>
     <div class="tarjeta"><h3>Distritos con más casos proyectados en 2027</h3><div id="t-p27-dist"></div></div>
     <p class="nota" id="p27-nota"></p>
@@ -213,7 +222,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__bi
     <div class="tarjeta"><h3>Auditoría</h3><div id="t-auditoria"></div></div>
   </section>
 </main>
-<footer>DENGUE PREDICT IA v0.1 · Proyecto de investigación · Datos: CDC-MINSA, ERA5-Land (Copernicus), NASA POWER, SENAMHI (solo validación interna), NOAA, IGP/ENFEN, INEI · App web pública experimental</footer>
+<footer>DENGUE PREDICT IA v0.1.2 · Proyecto de investigación · Predicciones experimentales · Datos: CDC-MINSA, ERA5-Land (Copernicus), NASA POWER, SENAMHI (solo validación interna), NOAA, IGP/ENFEN, INEI · App web pública experimental</footer>
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/plotly.min.js" charset="utf-8"></script>
 <script src="vendor/plotly-es.js"></script>

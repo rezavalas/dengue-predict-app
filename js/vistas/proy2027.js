@@ -11,9 +11,10 @@ export async function vProy2027() {
   const sel = $('#p27-dep');
   if (!sel.options.length) {
     sel.innerHTML = [TODOS, ...Object.values(NORTE)].map((x) => `<option>${esc(x)}</option>`).join('');
-    sel.onchange = () => dibujar(d);
+    sel.onchange = () => { dibujar(d); escenarios(d); };
   }
   dibujar(d);
+  escenarios(d);
   const sim = d.simulacion_2027_departamento.filter((x) => x.anio_epi === 2027);
   const filas = [];
   for (const [cod, nom] of [...Object.entries(NORTE), ['*', TODOS]]) {
@@ -55,4 +56,38 @@ function dibujar(d) {
   tr.push({ type: 'scatter', mode: 'lines', name: 'Referencia estacional', x: ks, y: ks.map((k) => e[k]), line: { color: '#9aa5ad', dash: 'dot' } });
   Plotly.react('g-p27', tr, { ...LAYOUT, xaxis: { type: 'date' }, yaxis: { title: 'casos por semana' },
     shapes: [{ type: 'line', x0: ks[0], x1: ks[0], yref: 'paper', y0: 0, y1: 1, line: { dash: 'dash', color: '#555' } }] }, PLOT);
+}
+
+const COLOR_ESC = { persistencia: '#d62828', decae: '#f28e2b', neutral: '#0b4f6c', nina: '#4e79a7', analogo_2016: '#59a14f', analogo_2017: '#b07aa1' };
+
+// V01.2, punto 11: proyección 2027 con varios escenarios de El Niño y clima
+function escenarios(d) {
+  const e = d.escenarios_2027_departamento;
+  const meta = d.escenarios_2027 || {};
+  if (!e || !e.length) {
+    $('#g-p27-esc').innerHTML = '';
+    $('#t-p27-esc').innerHTML = '';
+    $('#p27-esc-nota').textContent = 'Los escenarios 2027 aparecen después de la próxima corrida de «Datos y modelo».';
+    return;
+  }
+  const dep = $('#p27-dep').value;
+  const cod = Object.entries(NORTE).find(([, n]) => n === dep)?.[0];
+  const f = e.filter((x) => !cod || String(x.cod_dep).padStart(2, '0') === cod);
+  const nombres = meta.escenarios || {};
+  const tr = [];
+  for (const esc of Object.keys(COLOR_ESC)) {
+    const o = {};
+    f.filter((x) => x.escenario === esc).forEach((x) => { const k = String(x.inicio_semana).slice(0, 10); o[k] = (o[k] || 0) + x.media; });
+    const ks = Object.keys(o).sort();
+    if (!ks.length) continue;
+    tr.push({ type: 'scatter', mode: 'lines', name: nombres[esc] || esc, x: ks, y: ks.map((k) => o[k]),
+      line: { color: COLOR_ESC[esc], width: esc === 'persistencia' ? 2.5 : 1.8, dash: esc.startsWith('analogo') ? 'dot' : 'solid' } });
+  }
+  Plotly.react('g-p27-esc', tr, { ...LAYOUT, xaxis: { type: 'date' }, yaxis: { title: 'casos por semana' } }, PLOT);
+  const a27 = e.filter((x) => x.anio_epi === 2027);
+  const esc = Object.keys(COLOR_ESC).filter((k) => a27.some((x) => x.escenario === k));
+  const filas = [...Object.entries(NORTE), ['*', TODOS]].map(([c, nom]) => [nom, ...esc.map((k) =>
+    fmt(a27.filter((x) => x.escenario === k && (c === '*' || String(x.cod_dep).padStart(2, '0') === c)).reduce((s, x) => s + x.media, 0)))]);
+  $('#t-p27-esc').innerHTML = tabla(['Departamento · casos 2027', ...esc.map((k) => nombres[k] || k)], filas);
+  $('#p27-esc-nota').textContent = meta.nota || '';
 }
