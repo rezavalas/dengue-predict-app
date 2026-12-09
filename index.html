@@ -57,6 +57,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__bi
     <button data-v="clima">Clima y El Niño</button>
     <button data-v="real2026" data-permiso="ver_pronosticos">2026: real vs. simulado</button>
     <button data-v="proy2027" data-permiso="ver_pronosticos">Proyección 2027</button>
+    <button data-v="dinamica" data-permiso="ver_pronosticos">Dinámica epidemiológica</button>
     <button data-v="alertas" data-permiso="ver_alertas">Alertas</button>
     <button data-v="investigacion" data-permiso="investigacion">Modelos e investigación</button>
     <button data-v="datos" data-permiso="ver_agregados">Fuentes y calidad</button>
@@ -106,6 +107,34 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__bi
       <div class="tarjeta"><h3>El Niño: Niño 1+2, Niño 3.4, ICEN y ONI</h3><div id="g-enso" class="grafico alto"></div><p class="nota" id="c-enso-nota"></p></div>
     </div>
     <div class="tarjeta" id="c-estaciones" hidden><h3>Estaciones del SENAMHI (uso interno)</h3><select id="c-est"></select><div id="g-est" class="grafico"></div></div>
+  </section>
+
+  <section class="vista" id="v-dinamica">
+    <div class="tarjeta"><div class="fila"><h3>Dinámica epidemiológica (experimental, V01.3)</h3>
+        <label>Territorio <select id="d-terr" aria-label="Territorio"></select></label>
+        <label>Desde <select id="d-desde" aria-label="Desde"><option value="2023">2023</option><option value="2021">2021</option><option value="2017">2017</option><option value="2015">2015</option></select></label></div>
+      <div class="kpis" id="d-kpis"></div>
+      <p class="nota" id="d-nota"></p></div>
+    <div class="dos">
+      <div class="tarjeta"><h3>Número reproductivo efectivo Rt</h3><div id="g-rt" class="grafico"></div>
+        <p class="nota">Mediana e intervalos de credibilidad de 50 % y 95 % (incluye la incertidumbre del intervalo de generación humano–mosquito–humano). Línea punteada: Rt = 1. Puntos huecos: semanas provisionales (pueden subir por el retraso de notificación).</p></div>
+      <div class="tarjeta"><h3>Probabilidad de que Rt sea mayor que 1</h3><div id="g-prt" class="grafico"></div>
+        <p class="nota">≥ 90 %: crecimiento; ≤ 10 %: descenso; entre ambos: estable o incierta.</p></div>
+    </div>
+    <div class="dos">
+      <div class="tarjeta"><h3>Velocidad de transmisión: crecimiento semanal y aceleración</h3><div id="g-vel" class="grafico"></div>
+        <p class="nota" id="d-vel-nota">Tasa de crecimiento r = pendiente de log(casos) en 4 semanas; aceleración = cambio de r en 2 semanas. Tiempo de duplicación = ln 2 / r.</p></div>
+      <div class="tarjeta"><h3>Evolución de los brotes y cambios abruptos</h3><div id="g-brotes" class="grafico"></div>
+        <p class="nota">Barras: casos semanales (color según tipo de dato). Triángulos: cambio abrupto detectado solo con datos previos (alza ▲ o caída ▼).</p></div>
+    </div>
+    <div class="dos">
+      <div class="tarjeta"><h3>Nowcasting de casos aún no notificados</h3><div id="g-nowcast" class="grafico"></div><div id="d-nowcast"></div></div>
+      <div class="tarjeta"><h3>Distritos: último Rt con casos observados</h3><div id="t-rt-dist" class="tabla-alta"></div><p class="nota" id="d-dist-nota"></p></div>
+    </div>
+    <div class="tarjeta"><div class="fila"><h3>Modelo vigente frente a las nuevas configuraciones (validación V01.3)</h3>
+        <select id="d-esc" aria-label="Escenario de retraso"></select><select id="d-per" aria-label="Período"><option value="global">Todas las semanas</option><option value="semanas_epidemicas">Solo semanas epidémicas</option></select></div>
+      <div id="t-v013" class="tabla-alta"></div><p class="nota" id="d-v013-nota"></p></div>
+    <div class="tarjeta"><h3>Calidad de la información epidemiológica</h3><div id="t-calidad013"></div><p class="nota" id="d-cal-nota"></p></div>
   </section>
 
   <section class="vista" id="v-alertas">
@@ -222,7 +251,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__bi
     <div class="tarjeta"><h3>Auditoría</h3><div id="t-auditoria"></div></div>
   </section>
 </main>
-<footer>DENGUE PREDICT IA v0.1.2 · Proyecto de investigación · Predicciones experimentales · Datos: CDC-MINSA, ERA5-Land (Copernicus), NASA POWER, SENAMHI (solo validación interna), NOAA, IGP/ENFEN, INEI · App web pública experimental</footer>
+<footer>DENGUE PREDICT IA v0.1.3 · Proyecto de investigación · Predicciones experimentales · Datos: CDC-MINSA, ERA5-Land (Copernicus), NASA POWER, SENAMHI (solo validación interna), NOAA, IGP/ENFEN, INEI · App web pública experimental</footer>
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/plotly.min.js" charset="utf-8"></script>
 <script src="vendor/plotly-es.js"></script>
