@@ -57,6 +57,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__bi
     <button data-v="clima">Clima y El Niño</button>
     <button data-v="real2026" data-permiso="ver_pronosticos">2026: real vs. simulado</button>
     <button data-v="proy2027" data-permiso="ver_pronosticos">Proyección 2027</button>
+    <button data-v="ambiente" data-permiso="ver_pronosticos">Clima y ambiente</button>
     <button data-v="dinamica" data-permiso="ver_pronosticos">Dinámica epidemiológica</button>
     <button data-v="alertas" data-permiso="ver_alertas">Alertas</button>
     <button data-v="investigacion" data-permiso="investigacion">Modelos e investigación</button>
@@ -109,6 +110,21 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__bi
     <div class="tarjeta" id="c-estaciones" hidden><h3>Estaciones del SENAMHI (uso interno)</h3><select id="c-est"></select><div id="g-est" class="grafico"></div></div>
   </section>
 
+  <section class="vista" id="v-ambiente">
+    <div class="tarjeta"><h3>Clima y ambiente (experimental, V01.4)</h3><p class="nota" id="a-nota"></p></div>
+    <div class="tarjeta"><h3>Pronóstico meteorológico</h3><div id="a-pron"></div></div>
+    <div class="tarjeta"><h3>Rezagos climáticos (DLNM, hasta 20 semanas)</h3><div id="a-rezagos"></div><div id="a-rezagos-dist"></div><p class="nota" id="a-dlnm-nota"></p></div>
+    <div class="tarjeta"><div class="fila"><h3>Superficie exposición–rezago–riesgo</h3>
+        <label>Departamento <select id="a-dep" aria-label="Departamento"></select></label>
+        <label>Variable <select id="a-var" aria-label="Variable"></select></label></div>
+      <div class="dos"><div id="g-superficie" class="grafico alto"></div><div id="g-acum" class="grafico alto"></div></div>
+      <p class="nota" id="a-sup-nota"></p></div>
+    <div class="tarjeta"><h3>Vulnerabilidad climática por distrito</h3><div id="a-vul"></div></div>
+    <div class="tarjeta"><h3>Condiciones oceánicas</h3><div class="kpis" id="a-oce-kpis"></div><div id="g-oceano" class="grafico alto"></div><p class="nota" id="a-oce-nota"></p></div>
+    <div class="tarjeta"><h3>Comparación de fuentes</h3><div id="a-fuentes"></div></div>
+    <div class="tarjeta"><h3>Importancia de variables (ablación del M7, fuera de muestra)</h3><div id="g-importancia" class="grafico"></div><div id="a-importancia"></div></div>
+    <div class="tarjeta"><h3>Umbrales biológicos</h3><div id="a-umbrales"></div></div>
+  </section>
   <section class="vista" id="v-dinamica">
     <div class="tarjeta"><div class="fila"><h3>Dinámica epidemiológica (experimental, V01.3)</h3>
         <label>Territorio <select id="d-terr" aria-label="Territorio"></select></label>
@@ -251,7 +267,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__bi
     <div class="tarjeta"><h3>Auditoría</h3><div id="t-auditoria"></div></div>
   </section>
 </main>
-<footer>DENGUE PREDICT IA v0.1.3 · Proyecto de investigación · Predicciones experimentales · Datos: CDC-MINSA, ERA5-Land (Copernicus), NASA POWER, SENAMHI (solo validación interna), NOAA, IGP/ENFEN, INEI · App web pública experimental</footer>
+<footer>DENGUE PREDICT IA v0.1.4 · Proyecto de investigación · Predicciones experimentales · Datos: CDC-MINSA, ERA5-Land (Copernicus), NASA POWER, SENAMHI (solo validación interna), NOAA, IGP/ENFEN, INEI · App web pública experimental</footer>
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/plotly.min.js" charset="utf-8"></script>
 <script src="vendor/plotly-es.js"></script>

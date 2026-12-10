@@ -16,6 +16,16 @@ export async function vMapa() {
       `<span>Umbral: ${u ? `${UMBRAL_TXT[u.metodo] || u.metodo} de ${u.anios_completos} años completos, mínimo ${u.minimo_casos} casos` : 'P75 de 5 años completos'}</span>`;
     const ej = S.pron?.ejecucion;
     $('#m-fuente').textContent = ej ? `Pronóstico ${(ej.estado_validacion || 'experimental').toUpperCase()} · ${nombreModelo(ej.model_id)} · corte de datos ${ej.corte_datos} · h = ${f.h}: ${diasH(f.h)} días desde la emisión (${ej.fecha_emision})${ej.casos_hasta_corte && ej.casos_hasta_corte.startsWith('estimados') ? '; casos de partida estimados por distrito' : ''}.` : 'Sin pronóstico vigente.';
+  } else if (capa === 'vulnerabilidad_climatica') {
+    const A = await api('/ambiente');
+    (A.vulnerabilidad || []).forEach((r) => { valores[r.ubigeo] = r; });
+    const pal = ['#fff5eb', '#fdd0a2', '#fd8d3c', '#d94801', '#7f2704'];
+    S.geo.features.forEach((ft) => { const r = valores[ft.properties.ubigeo]; ft.properties.v = r && r.indice != null ? r.indice : -1;
+      ft.properties.info = r ? `Índice ${fmt(r.indice, 1)} · idoneidad térmica ${fmt(r.idoneidad_termica, 2)} · ${fmt(r.pct_semanas_temp_favorable, 1)} % semanas con temperatura favorable · ${fmt(r.pct_semanas_lluvia_10mm, 1)} % semanas con lluvia ≥ 10 mm` : 'sin dato'; });
+    colorExpr = ['case', ['<', ['get', 'v'], 0], COLOR.gris, ['step', ['get', 'v'], pal[0], 20, pal[1], 40, pal[2], 60, pal[3], 80, pal[4]]];
+    leyenda = ['0-20', '20-40', '40-60', '60-80', '80-100'].map((t, i) => `<span><i style="background:${pal[i]}"></i>${t}</span>`).join('') + `<span><i style="background:${COLOR.gris}"></i>Sin dato</span>`;
+    $('#m-fuente').textContent = 'EXPERIMENTAL (V01.4). Índice 0-100 = promedio de rangos percentiles de: idoneidad térmica para Ae. aegypti (Mordecai et al. 2017), % de semanas con temperatura favorable, % de semanas con lluvia ≥ 10 mm' +
+      ((A.vulnerabilidad || []).some((r) => r.sensibilidad_dlnm_temperatura != null) ? ', sensibilidad DLNM a la temperatura' : '') + ((A.vulnerabilidad || []).some((r) => r.isla_calor_modis != null) ? ' e isla de calor MODIS' : '') + '; últimos 5 años de ERA5-Land. Ordena distritos por condiciones climáticas favorables; no es una probabilidad ni prueba causalidad.';
   } else if (capa in AMB || capa === 'vulnerabilidad') {
     [colorExpr, leyenda] = await capaAmbiental(capa, f, valores);
   } else if (capa === 'calidad') {
