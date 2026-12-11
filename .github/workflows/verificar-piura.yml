@@ -1,0 +1,70 @@
+name: Verificar Piura V01.5 experimental
+on:
+  push:
+    branches: ['publicacion/v015-piura-experimental']
+  pull_request:
+    branches: [main]
+    paths: ['piura/**','index.html','.github/workflows/verificar-piura.yml']
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar datos agregados y modelo vigente
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=json.loads(Path("piura/resultados.json").read_text())
+          e=json.loads(Path("datos/estado.json").read_text())
+          assert p["experimental"] and p["region"]=="Piura" and p["n_semanas"]==259
+          assert len(p["serie_2024"])==52 and len({r[0] for r in p["serie_2024"]})==52
+          assert all(0<=r[5]<=1 and min(r[1:5])>=0 for r in p["serie_2024"])
+          assert round(100*p["escenarios"]["sin_retraso"]["global"][2],2)==72.16
+          assert round(100*p["escenarios"]["sin_retraso"]["picos"],2)==89.66
+          assert e["version"]=="0.1.4"
+          assert e["ejecucion_vigente"]["model_id"]=="ens_gbm_M4_persistencia"
+          assert "DPI_VERSIONES_INICIO" in Path("index.html").read_text()
+          PY
+      - name: Instalar navegador de prueba
+        run: |
+          npm install --prefix /tmp/dpi-browser --no-save playwright
+          /tmp/dpi-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Verificar navegación, datos, selectores y pantalla móvil
+        run: |
+          python -m http.server 8765 >/tmp/dpi-http.log 2>&1 &
+          NODE_PATH=/tmp/dpi-browser/node_modules node - <<'JS'
+          const assert=require('node:assert/strict'),{chromium}=require('playwright');
+          (async()=>{const b=await chromium.launch();try{
+            const p=await b.newPage({viewport:{width:390,height:844}});
+            const errors=[];p.on('pageerror',e=>errors.push(e.message));
+            await p.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
+            await p.getByRole('link',{name:'V01.5 · Piura experimental',exact:true}).click();
+            await p.waitForURL('**/piura/');
+            await p.locator('#dashboard:not([hidden])').waitFor();
+            assert.equal(await p.locator('#acc').innerText(),'72.16 %');
+            assert.equal(await p.locator('#year').innerText(),'81.10 %');
+            assert.equal(await p.locator('#peak').innerText(),'89.66 %');
+            assert.equal(await p.locator('#annual tr').count(),6);
+            assert.equal(await p.locator('#peaks tr').count(),6);
+            assert.equal(await p.locator('#chart polyline').count(),4);
+            assert.match(await p.locator('#detail').innerText(),/2,555|2555|2.555/);
+            await p.selectOption('#scenario','retraso_moderado');
+            assert.equal(await p.locator('#acc').innerText(),'69.37 %');
+            await p.selectOption('#scenario','retraso_severo');
+            assert.equal(await p.locator('#acc').innerText(),'69.96 %');
+            await p.selectOption('#week','0');
+            assert.match(await p.locator('#detail').innerText(),/288/);
+            await p.locator('[data-series="2"]').uncheck();
+            assert.equal(await p.locator('#chart polyline').count(),3);
+            assert.equal(await p.locator('#cal tr').count(),3);
+            assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+            assert.equal(errors.length,0,errors.join('\n'));
+            await p.getByRole('link',{name:'V01.4 · Norte del Perú',exact:true}).click();
+            await p.waitForURL('**/index.html');
+            console.log('PASS: navegación, datos, selectores, gráfica, calibración, móvil y retorno');
+          }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
+          JS
