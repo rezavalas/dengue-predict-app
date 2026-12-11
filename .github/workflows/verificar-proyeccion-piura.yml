@@ -1,0 +1,65 @@
+name: Verificar simulador Piura 2027
+on:
+  push:
+    branches: ['publicacion/piura-proyeccion-julio2027']
+    paths: ['piura/**','.github/workflows/verificar-proyeccion-piura.yml']
+  pull_request:
+    branches: [main]
+    paths: ['piura/**','.github/workflows/verificar-proyeccion-piura.yml']
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar cifras y fuente
+        run: |
+          python - <<'PY'
+          import json,re,datetime as dt
+          from pathlib import Path
+          s=Path('piura/proyeccion2027.html').read_text()
+          d=json.loads(re.search(r'<script id="source" type="application/json">(.*?)</script>',s).group(1))
+          assert d['run_id']==48702749547 and d['artifact_id']==16480739639
+          assert len(d['fechas'])==30 and d['fechas'][0]=='2027-01-03' and d['fechas'][-1]=='2027-07-25'
+          assert all((dt.date.fromisoformat(b)-dt.date.fromisoformat(a)).days==7 for a,b in zip(d['fechas'],d['fechas'][1:]))
+          assert len(d['series'])==3 and all(len(x[3])==30 for x in d['series'])
+          assert [(max(x[3]),d['fechas'][x[3].index(max(x[3]))]) for x in d['series']]==[(3439,'2027-02-14'),(4236.1,'2027-02-28'),(3266.6,'2027-04-18')]
+          assert len(d['umbral'])==30
+          e=json.loads(Path('datos/estado.json').read_text())
+          assert e['version']=='0.1.4' and e['ejecucion_vigente']['model_id']=='ens_gbm_M4_persistencia'
+          PY
+      - run: npm install --prefix /tmp/dpi-browser --no-save playwright
+      - run: /tmp/dpi-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Navegación, meses, reproducción, descarga y móvil
+        run: |
+          python -m http.server 8765 >/tmp/dpi-http.log 2>&1 &
+          NODE_PATH=/tmp/dpi-browser/node_modules node - <<'JS'
+          const assert=require('node:assert/strict'),{chromium}=require('playwright');
+          (async()=>{const b=await chromium.launch();try{
+            const p=await b.newPage({viewport:{width:1280,height:800},acceptDownloads:true});
+            const errors=[];p.on('pageerror',e=>errors.push(e.message));
+            await p.goto('http://127.0.0.1:8765/piura/');
+            await p.getByRole('link',{name:'Abrir simulador de proyección 2027 →'}).click();
+            await p.waitForURL('**/proyeccion2027.html');
+            assert.equal(await p.locator('#rows tr').count(),30);
+            assert.equal(await p.locator('#plot polyline').count(),3);
+            assert.match(await p.locator('#peaks').innerText(),/14\/02\/2027/);
+            assert.match(await p.locator('#peaks').innerText(),/28\/02\/2027/);
+            assert.match(await p.locator('#peaks').innerText(),/18\/04\/2027/);
+            await p.selectOption('#month','2');assert.equal(await p.locator('#rows tr').count(),9);
+            await p.selectOption('#mode','single');assert.equal(await p.locator('#rows tr').count(),4);
+            await p.locator('#threshold').check();assert.equal(await p.locator('#plot polyline').count(),4);
+            await p.locator('[data-scenario="neutral"]').uncheck();assert.equal(await p.locator('#plot polyline').count(),3);
+            await p.locator('#play').click();await p.waitForTimeout(750);
+            assert.equal(await p.locator('#rows tr').count(),2);
+            await p.locator('#pause').click();
+            await p.locator('#reset').click();assert.equal(await p.locator('#rows tr').count(),30);
+            const [d]=await Promise.all([p.waitForEvent('download'),p.locator('#csv').click()]);assert.equal(d.suggestedFilename(),'Piura_V015_proyeccion_2027.csv');
+            await p.setViewportSize({width:390,height:844});
+            assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+            assert.deepEqual(errors,[]);
+            console.log('PASS: acceso, cifras, meses, animación, umbral, descarga y móvil');
+          }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
+          JS
